@@ -1,0 +1,137 @@
+/* pages/profile/profile.wxss */
+.profile-header {
+  display: flex;
+  align-items: center;
+  padding: 48rpx 32rpx;
+  background: #ffffff;
+  margin: 20rpx 32rpx;
+  border-radius: 16rpx;
+}
+
+.profile-avatar {
+  width: 128rpx;
+  height: 128rpx;
+  border-radius: 50%;
+  background: #5E35B1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 56rpx;
+  margin-right: 32rpx;
+}
+
+.profile-info {
+  flex: 1;
+}
+
+.profile-name {
+  font-size: 36rpx;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.profile-subtitle {
+  font-size: 26rpx;
+  color: #86868B;
+  display: block;
+}
+
+.section {
+  padding: 0 0 32rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  display: block;
+  margin: 0 32rpx 24rpx;
+}
+
+.follow-list {
+  padding: 0 32rpx;
+}
+
+.follow-card {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.follow-avatar {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  margin-right: 24rpx;
+  flex-shrink: 0;
+}
+
+.follow-info {
+  flex: 1;
+}
+
+.follow-name-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.follow-name {
+  font-size: 30rpx;
+  font-weight: 500;
+}
+
+.follow-detail {
+  font-size: 24rpx;
+  color: #86868B;
+  display: block;
+}
+
+.unfollow-btn {
+  padding: 12rpx 24rpx;
+  border: 1rpx solid #E5E5EA;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  color: #86868B;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 120rpx 32rpx;
+}
+
+.empty-icon {
+  font-size: 96rpx;
+  display: block;
+  margin-bottom: 24rpx;
+}
+
+.empty-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.empty-desc {
+  font-size: 26rpx;
+  color: #86868B;
+  display: block;
+  margin-bottom: 32rpx;
+}
+
+.btn {
+  padding: 20rpx 40rpx;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  border: none;
+}
+
+.btn-primary {
+  background: #5E35B1;
+  color: #ffffff;
+}

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的关注 - 网球搭子</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <a href="index.html" class="logo">网球搭子</a>
+            <nav class="nav">
+                <a href="index.html">首页</a>
+                <a href="rackets.html">装备</a>
+                <a href="players.html">球员</a>
+                <a href="profile.html" class="active">我的</a>
+            </nav>
+            <button class="menu-toggle" onclick="toggleMenu()">菜单</button>
+        </div>
+    </header>
+
+    <main class="main profile-page">
+        <div class="container">
+            <section class="profile-header">
+                <div class="profile-avatar">ME</div>
+                <div class="profile-info">
+                    <h2>我的网球关注</h2>
+                    <p class="profile-subtitle">把喜欢的球员先收起来，下次打开就能继续追。</p>
+                </div>
+            </section>
+
+            <section class="profile-section">
+                <h3 class="section-title">我的关注</h3>
+                <div class="followed-players" id="followedPlayers"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 网球搭子 · 你的网球收藏夹</p>
+        </div>
+    </footer>
+
+    <nav class="mobile-nav">
+        <a href="index.html" class="mobile-nav-item"><span class="icon">HOME</span><span>首页</span></a>
+        <a href="players.html" class="mobile-nav-item"><span class="icon">TOP</span><span>球员</span></a>
+        <a href="rackets.html" class="mobile-nav-item"><span class="icon">GEAR</span><span>装备</span></a>
+        <a href="profile.html" class="mobile-nav-item active"><span class="icon">ME</span><span>我的</span></a>
+    </nav>
+
+    <script src="js/main.js"></script>
+    <script>
+        async function loadFollowedPlayers() {
+            const followedIds = JSON.parse(localStorage.getItem("followedPlayers") || "[]");
+            const container = document.getElementById("followedPlayers");
+            if (!followedIds.length) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>还没有关注球员</h3>
+                        <p>去球员页关注你喜欢的选手，这里会自动同步。</p>
+                        <a href="players.html" class="btn btn-primary" style="margin-top:18px;">去看看</a>
+                    </div>
+                `;
+                return;
+            }
+            const allPlayers = [
+                ...(await fetchJson("/api/players/rankings?gender=M", demoPlayers.M)),
+                ...(await fetchJson("/api/players/rankings?gender=W", demoPlayers.W))
+            ];
+            renderFollowedPlayers(allPlayers.filter((player) => followedIds.includes(player._id)));
+        }
+
+        function renderFollowedPlayers(players) {
+            const container = document.getElementById("followedPlayers");
+            if (!players.length) {
+                container.innerHTML = '<div class="empty-state"><h3>关注列表暂无可显示球员</h3><p>可能接口数据还没有返回，稍后再试。</p></div>';
+                return;
+            }
+            container.innerHTML = players.map((player) => {
+                const plainName = getPlayerChineseNamePlain(player.name);
+                return `
+                    <article class="player-follow-card" onclick="window.location.href='player-detail.html?id=${player._id}'">
+                        <div class="player-follow-avatar">${plainName.charAt(0)}</div>
+                        <div class="player-follow-info">
+                            <h4>${getPlayerChineseName(player.name)} ${player.gender === "W" ? "WTA" : "ATP"}</h4>
+                            <p>排名 #${player.currentRanking} · ${Number(player.points || 0).toLocaleString()} 积分</p>
+                        </div>
+                        <button class="unfollow-btn" onclick="toggleFollow('${player._id}', event)">取消关注</button>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        function toggleFollow(playerId, event) {
+            event.stopPropagation();
+            const followed = JSON.parse(localStorage.getItem("followedPlayers") || "[]").filter((id) => id !== playerId);
+            localStorage.setItem("followedPlayers", JSON.stringify(followed));
+            showToast("已取消关注");
+            loadFollowedPlayers();
+        }
+
+        document.addEventListener("DOMContentLoaded", loadFollowedPlayers);
+    </script>
+</body>
+</html>

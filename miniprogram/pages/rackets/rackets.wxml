@@ -1,0 +1,57 @@
+<!--pages/rackets/rackets.wxml-->
+<view class="container">
+  <view class="search-box">
+    <input class="search-input" placeholder="搜索球拍品牌/型号" value="{{keyword}}" bindinput="onSearch" bindconfirm="onSearch" />
+  </view>
+
+  <view class="filter-bar">
+    <view class="filter-group">
+      <text class="filter-label">品牌</text>
+      <picker bindchange="onBrandChange" value="{{brandIndex}}" range="{{brands}}">
+        <view class="filter-select">{{brands[brandIndex]}}</view>
+      </picker>
+    </view>
+    <view class="filter-group">
+      <text class="filter-label">价格区间</text>
+      <picker bindchange="onPriceChange" value="{{priceIndex}}" range="{{prices}}">
+        <view class="filter-select">{{prices[priceIndex]}}</view>
+      </picker>
+    </view>
+    <view class="filter-group">
+      <text class="filter-label">拍面大小</text>
+      <picker bindchange="onHeadSizeChange" value="{{headSizeIndex}}" range="{{headSizes}}">
+        <view class="filter-select">{{headSizes[headSizeIndex]}}</view>
+      </picker>
+    </view>
+    <view class="filter-group">
+      <text class="filter-label">重量</text>
+      <picker bindchange="onWeightChange" value="{{weightIndex}}" range="{{weights}}">
+        <view class="filter-select">{{weights[weightIndex]}}</view>
+      </picker>
+    </view>
+  </view>
+
+  <view class="sort-bar">
+    <view class="sort-btn {{sortType==='heat'?'active':''}}" bindtap="changeSort" data-sort="heat">热门推荐</view>
+    <view class="sort-btn {{sortType==='price-asc'?'active':''}}" bindtap="changeSort" data-sort="price-asc">价格从低到高</view>
+    <view class="sort-btn {{sortType==='price-desc'?'active':''}}" bindtap="changeSort" data-sort="price-desc">价格从高到低</view>
+  </view>
+
+  <view class="racket-list">
+    <view class="racket-card" wx:for="{{rackets}}" wx:key="_id" bindtap="goDetail" data-id="{{item._id}}">
+      <image class="racket-image" src="{{item.image}}" mode="aspectFill" />
+      <view class="racket-info">
+        <text class="racket-brand">{{item.brand}}</text>
+        <text class="racket-name">{{item.seriesName}}</text>
+        <text class="racket-price">¥{{item.priceMin}}{{item.priceMin!==item.priceMax?' - ¥'+item.priceMax:''}}</text>
+        <text class="racket-specs">{{item.headSize}} | {{item.weight}} | {{item.playStyle}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty-state" wx:if="{{rackets.length===0}}">
+    <text class="empty-icon">🎾</text>
+    <text class="empty-title">没有找到相关球拍</text>
+    <text class="empty-desc">试试调整筛选条件</text>
+  </view>
+</view>

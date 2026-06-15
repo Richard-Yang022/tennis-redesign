@@ -1,0 +1,65 @@
+<!--pages/racket-detail/racket-detail.wxml-->
+<view class="container">
+  <view class="back-btn" bindtap="goBack">← 返回</view>
+  
+  <view class="detail-section" wx:if="{{racket}}">
+    <view class="racket-detail-header">
+      <image class="racket-detail-img" src="{{racket.image}}" mode="aspectFill" />
+      <view class="racket-detail-info">
+        <text class="racket-detail-title">{{racket.brand}} {{racket.versionName}}</text>
+        <text class="racket-detail-sub">{{racket.year}}年款 | 官方指导价：¥{{racket.priceMin}}{{racket.priceMin!==racket.priceMax?' - ¥'+racket.priceMax:''}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="detail-section" wx:if="{{racket}}">
+    <text class="section-title">核心参数</text>
+    <view class="specs-grid">
+      <view class="spec-item">
+        <text class="spec-label">拍面大小</text>
+        <text class="spec-value">{{model.headSize || '-'}}</text>
+        <text class="spec-desc">{{model.headSizeDesc || '主流尺寸，甜区大，容错率高'}}</text>
+      </view>
+      <view class="spec-item">
+        <text class="spec-label">空拍重量</text>
+        <text class="spec-value">{{model.weight || '-'}}</text>
+        <text class="spec-desc">{{model.weightDesc || '轻量拍，上手轻松，适合新手'}}</text>
+      </view>
+      <view class="spec-item">
+        <text class="spec-label">平衡点</text>
+        <text class="spec-value">{{model.balance || '-'}}</text>
+        <text class="spec-desc">{{model.balanceDesc || '头轻设计，操控精准，适合防守'}}</text>
+      </view>
+      <view class="spec-item">
+        <text class="spec-label">线床布局</text>
+        <text class="spec-value">{{model.stringPattern || '-'}}</text>
+        <text class="spec-desc">{{model.stringPatternDesc || '开放线床，咬球好，易出旋转'}}</text>
+      </view>
+      <view class="spec-item">
+        <text class="spec-label">拍框硬度</text>
+        <text class="spec-value">{{model.stiffness || '-'}}</text>
+        <text class="spec-desc">{{model.stiffnessDesc || '中等硬度，反馈清晰，减震优秀'}}</text>
+      </view>
+      <view class="spec-item">
+        <text class="spec-label">手柄粗细</text>
+        <text class="spec-value">{{model.gripSize || '-'}}</text>
+        <text class="spec-desc">{{model.gripSizeDesc || '标准握把，适合大多数亚洲人手型'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="detail-section" wx:if="{{racket}}">
+    <text class="section-title">适合谁用？</text>
+    <view class="tags">
+      <text class="tag">{{racket.playerType}}</text>
+      <text class="tag">{{racket.playStyle}}</text>
+    </view>
+  </view>
+
+  <view class="detail-section" wx:if="{{features.length > 0}}">
+    <text class="section-title">产品特点</text>
+    <view class="features-list">
+      <view class="feature-item" wx:for="{{features}}" wx:key="index">{{item}}</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,66 @@
+<!--pages/index/index.wxml-->
+<view class="container">
+  <view class="hero">
+    <text class="hero-title">网球谷</text>
+    <text class="hero-desc">极简专业的网球垂直信息平台</text>
+    <view class="hero-actions">
+      <button class="btn btn-primary" bindtap="goToRackets">装备库</button>
+      <button class="btn btn-outline" bindtap="goToPlayers">球星排名</button>
+    </view>
+  </view>
+
+  <view class="stats">
+    <view class="stat-item">
+      <text class="stat-num">{{totalRackets}}</text>
+      <text class="stat-label">款球拍</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-num">7</text>
+      <text class="stat-label">大品牌</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-num">100+</text>
+      <text class="stat-label">职业球员</text>
+    </view>
+  </view>
+
+  <view class="section">
+    <text class="section-title">热门球拍</text>
+    <view class="racket-list">
+      <view class="racket-card" wx:for="{{hotRackets}}" wx:key="_id" bindtap="goRacketDetail" data-id="{{item._id}}">
+        <image class="racket-image" src="{{item.image}}" mode="aspectFill" />
+        <view class="racket-info">
+          <text class="racket-brand">{{item.brand}}</text>
+          <text class="racket-name">{{item.seriesName}}</text>
+          <text class="racket-style">{{item.playStyle}}</text>
+          <text class="racket-heat">🔥 {{item.heat || 0}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="more-btn" bindtap="goToRackets">
+      <text>查看全部</text>
+    </view>
+  </view>
+
+  <view class="section">
+    <text class="section-title">球星排名</text>
+    <view class="player-preview-list">
+      <view class="player-preview-item" wx:for="{{topPlayers}}" wx:key="_id" bindtap="goPlayerDetail" data-id="{{item._id}}">
+        <view class="preview-rank">
+          <text class="rank-num">{{item.currentRanking}}</text>
+        </view>
+        <view class="preview-info">
+          <view class="preview-name">
+            <image class="preview-avatar" src="{{item.avatar}}" mode="aspectFill" />
+            <text>{{item.name}}</text>
+            <text class="cn-badge" wx:if="{{item.isChinese}}">国手</text>
+          </view>
+          <text class="preview-points">积分：{{item.points}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="more-btn" bindtap="goToPlayers">
+      <text>查看完整排名</text>
+    </view>
+  </view>
+</view>

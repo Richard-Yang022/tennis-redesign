@@ -1,0 +1,174 @@
+/* pages/player-detail/player-detail.wxss */
+.detail-section {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 32rpx;
+  margin: 20rpx 32rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 24rpx;
+}
+
+.player-detail-header {
+  display: flex;
+  gap: 24rpx;
+  padding-bottom: 24rpx;
+  border-bottom: 1rpx solid #E5E5EA;
+}
+
+.player-detail-avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+}
+
+.cn-badge-large {
+  position: absolute;
+  bottom: -4rpx;
+  right: -4rpx;
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  background: #5E35B1;
+  color: #ffffff;
+  border-radius: 8rpx;
+}
+
+.player-detail-info {
+  flex: 1;
+}
+
+.player-detail-name {
+  font-size: 36rpx;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.player-detail-nation {
+  font-size: 26rpx;
+  color: #86868B;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.player-detail-rank {
+  font-size: 26rpx;
+  color: #5E35B1;
+  font-weight: 500;
+  display: block;
+}
+
+.specs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+}
+
+.spec-item {
+  background: #F5F5F7;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  text-align: center;
+}
+
+.spec-label {
+  font-size: 22rpx;
+  color: #86868B;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.spec-value {
+  font-size: 26rpx;
+  font-weight: 600;
+  display: block;
+}
+
+.matches-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.match-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx;
+  background: #F5F5F7;
+  border-radius: 12rpx;
+}
+
+.match-info {
+  flex: 1;
+}
+
+.match-tournament {
+  font-size: 26rpx;
+  font-weight: 500;
+  display: block;
+}
+
+.match-opponent {
+  font-size: 22rpx;
+  color: #86868B;
+  display: block;
+}
+
+.match-result {
+  text-align: right;
+}
+
+.match-score {
+  font-size: 24rpx;
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.match-badge {
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+}
+
+.match-badge.win {
+  background: #E8F5E9;
+  color: #2E7D32;
+}
+
+.match-badge.loss {
+  background: #FFEBEE;
+  color: #C62828;
+}
+
+.follow-btn {
+  width: calc(100% - 64rpx);
+  margin: 20rpx 32rpx;
+  height: 88rpx;
+  border-radius: 16rpx;
+  font-size: 30rpx;
+  font-weight: 500;
+  border: none;
+}
+
+.follow-btn.active {
+  background: #5E35B1;
+  color: #ffffff;
+}
+
+.follow-btn.inactive {
+  background: #F5F5F7;
+  color: #86868B;
+}

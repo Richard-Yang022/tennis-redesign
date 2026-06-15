@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>网球搭子 - 年轻人的网球发现社区</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="index-page">
+    <header class="pc-header">
+        <div class="header-inner">
+            <a class="logo" href="index.html"><span>网球搭子</span></a>
+            <nav class="pc-nav">
+                <button class="nav-btn active" onclick="showSection('ranking', this)">球员动态</button>
+                <button class="nav-btn" onclick="showSection('rackets', this)">装备灵感</button>
+            </nav>
+        </div>
+    </header>
+
+    <header class="mobile-header">
+        <a class="logo" href="index.html"><span>网球搭子</span></a>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-kicker">社区风格 · 排名 · 装备 · 关注</div>
+            <h1>把职业网球和你的下一支球拍放到同一个球场。</h1>
+            <p>看 ATP/WTA 排名走势，收藏喜欢的球员，顺手发现适合打法的热门球拍。更像一个给网球玩家逛的社区首页。</p>
+            <div class="hero-actions">
+                <button class="btn btn-primary" onclick="showSection('ranking', document.querySelector('.pc-nav .nav-btn'))">看球员动态</button>
+                <button class="btn btn-outline" onclick="showSection('rackets', document.querySelectorAll('.pc-nav .nav-btn')[1])">逛装备灵感</button>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat"><strong>100+</strong><span>职业球员排名</span></div>
+                <div class="hero-stat"><strong>8+</strong><span>主流球拍品牌</span></div>
+                <div class="hero-stat"><strong>实时</strong><span>接口优先，离线有回退</span></div>
+            </div>
+        </div>
+    </section>
+
+    <main class="main">
+        <section id="ranking" class="section active">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">球员动态榜</h2>
+                    <p class="section-subtitle">用更轻快的卡片和数据条，快速扫到排名、积分和近期状态。</p>
+                </div>
+                <a class="btn btn-outline" href="players.html">打开完整球员页</a>
+            </div>
+
+            <div class="ranking-tabs">
+                <button class="ranking-tab active" onclick="switchRanking('M', this)">ATP 男子</button>
+                <button class="ranking-tab" onclick="switchRanking('W', this)">WTA 女子</button>
+            </div>
+
+            <div class="ranking-table-wrap">
+                <table class="ranking-table">
+                    <thead>
+                        <tr>
+                            <th>排名</th>
+                            <th>球员</th>
+                            <th>积分</th>
+                            <th>胜率</th>
+                            <th>变化</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rankingBody"></tbody>
+                </table>
+                <div class="ranking-cards" id="rankingCards"></div>
+            </div>
+        </section>
+
+        <section id="rackets" class="section">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">装备灵感流</h2>
+                    <p class="section-subtitle">按品牌快速筛选，像刷内容一样发现下一支球拍。</p>
+                </div>
+                <a class="btn btn-outline" href="rackets.html">打开完整装备页</a>
+            </div>
+
+            <div class="filter-bar pc-filter">
+                <button class="filter-btn active" onclick="filterRackets('all', this)">全部</button>
+                <button class="filter-btn" onclick="filterRackets('Wilson', this)">Wilson</button>
+                <button class="filter-btn" onclick="filterRackets('Babolat', this)">Babolat</button>
+                <button class="filter-btn" onclick="filterRackets('Head', this)">Head</button>
+                <button class="filter-btn" onclick="filterRackets('Yonex', this)">Yonex</button>
+                <button class="filter-btn" onclick="filterRackets('Dunlop', this)">Dunlop</button>
+                <div class="search-box">
+                    <input type="text" id="racketSearch" placeholder="搜索球拍、品牌、打法" oninput="searchRackets()">
+                </div>
+            </div>
+
+            <div class="mobile-filter">
+                <div class="filter-scroll">
+                    <button class="filter-btn active" onclick="filterRackets('all', this)">全部</button>
+                    <button class="filter-btn" onclick="filterRackets('Wilson', this)">Wilson</button>
+                    <button class="filter-btn" onclick="filterRackets('Babolat', this)">Babolat</button>
+                    <button class="filter-btn" onclick="filterRackets('Head', this)">Head</button>
+                    <button class="filter-btn" onclick="filterRackets('Yonex', this)">Yonex</button>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="racketSearchMobile" placeholder="搜索球拍、品牌、打法" oninput="searchRackets()">
+                </div>
+            </div>
+
+            <div class="racket-grid" id="racketGrid"></div>
+        </section>
+    </main>
+
+    <footer class="pc-footer">
+        <p>&copy; 2024 <strong>网球搭子</strong> · 网球玩家的排名和装备发现社区</p>
+        <p><a href="https://beian.miit.gov.cn" target="_blank">津ICP备2026004278号-1</a></p>
+        <p><img src="images/beian.png" alt="" class="beian-icon"><a href="https://beian.mps.gov.cn/#/query/webSearch?code=12010502100692" rel="noreferrer" target="_blank">津公网安备12010502100692号</a></p>
+    </footer>
+
+    <nav class="mobile-nav">
+        <a href="#" class="mobile-nav-item active" onclick="showSection('ranking', this); return false;">
+            <span class="mobile-nav-icon">TOP</span>
+            <span class="mobile-nav-text">动态</span>
+        </a>
+        <a href="#" class="mobile-nav-item" onclick="showSection('rackets', this); return false;">
+            <span class="mobile-nav-icon">GEAR</span>
+            <span class="mobile-nav-text">装备</span>
+        </a>
+    </nav>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

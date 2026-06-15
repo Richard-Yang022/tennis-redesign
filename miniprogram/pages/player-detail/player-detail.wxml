@@ -1,0 +1,60 @@
+<!--pages/player-detail/player-detail.wxml-->
+<view class="container">
+  <view class="back-btn" bindtap="goBack">← 返回</view>
+  
+  <view class="detail-section" wx:if="{{player}}">
+    <view class="player-detail-header">
+      <view class="player-detail-avatar">
+        <image class="avatar-img" src="{{player.avatar}}" mode="aspectFill" />
+        <text class="cn-badge-large" wx:if="{{player.isChinese}}">国手</text>
+      </view>
+      <view class="player-detail-info">
+        <text class="player-detail-name">{{player.name}}</text>
+        <text class="player-detail-nation">{{player.nationality}}</text>
+        <text class="player-detail-rank">{{player.gender==='W'?'WTA':'ATP'}}排名：{{player.currentRanking}} | 积分：{{player.points}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="detail-section" wx:if="{{player}}">
+    <text class="section-title">基本资料</text>
+    <view class="specs-grid">
+      <view class="spec-item">
+        <text class="spec-label">年龄</text>
+        <text class="spec-value">{{player.age}}岁</text>
+      </view>
+      <view class="spec-item">
+        <text class="spec-label">身高</text>
+        <text class="spec-value">{{player.height}}</text>
+      </view>
+      <view class="spec-item">
+        <text class="spec-label">持拍手</text>
+        <text class="spec-value">{{player.plays}}</text>
+      </view>
+      <view class="spec-item">
+        <text class="spec-label">转职业</text>
+        <text class="spec-value">{{player.turnedPro}}年</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="detail-section" wx:if="{{player && recentMatches.length > 0}}">
+    <text class="section-title">近期5场比赛</text>
+    <view class="matches-list">
+      <view class="match-item" wx:for="{{recentMatches}}" wx:key="index" wx:if="{{index < 5}}">
+        <view class="match-info">
+          <text class="match-tournament">{{item.tournament}}</text>
+          <text class="match-opponent">vs {{item.opponent}}</text>
+        </view>
+        <view class="match-result">
+          <text class="match-score">{{item.score}}</text>
+          <text class="match-badge {{item.result==='W'?'win':'loss'}}">{{item.result==='W'?'胜':'负'}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <button class="follow-btn {{isFollowed?'active':'inactive'}}" bindtap="toggleFollow">
+    {{isFollowed?'已关注':'关注球员'}}
+  </button>
+</view>

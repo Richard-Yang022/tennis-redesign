@@ -1,0 +1,39 @@
+<!--pages/players/players.wxml-->
+<view class="container">
+  <view class="search-box">
+    <input class="search-input" placeholder="搜索球员姓名" value="{{keyword}}" bindinput="onSearch" />
+  </view>
+
+  <view class="tab-switch">
+    <view class="tab-item {{gender==='W'?'active':''}}" bindtap="switchGender" data-gender="W">WTA 女单</view>
+    <view class="tab-item {{gender==='M'?'active':''}}" bindtap="switchGender" data-gender="M">ATP 男单</view>
+  </view>
+
+  <view class="update-time" wx:if="{{lastUpdate}}">数据更新于：{{lastUpdate}}</view>
+
+  <view class="players-list">
+    <view class="player-card" wx:for="{{players}}" wx:key="_id" bindtap="goDetail" data-id="{{item._id}}">
+      <view class="player-rank">
+        <text class="rank-num">{{item.currentRanking}}</text>
+      </view>
+      <view class="player-info">
+        <view class="player-name-row">
+          <image class="player-avatar" src="{{item.avatar}}" mode="aspectFill" />
+          <text class="player-name">{{item.name}}</text>
+          <text class="cn-badge" wx:if="{{item.isChinese}}">国手</text>
+        </view>
+        <text class="player-points">积分：{{item.points}}</text>
+      </view>
+      <view class="player-change">
+        <text class="change-up" wx:if="{{item.rankChange>0}}">+{{item.rankChange}}</text>
+        <text class="change-down" wx:elif="{{item.rankChange<0}}">{{item.rankChange}}</text>
+        <text class="change-same" wx:else>-</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty-state" wx:if="{{players.length===0}}">
+    <text class="empty-icon">🎾</text>
+    <text class="empty-title">没有找到相关球员</text>
+  </view>
+</view>

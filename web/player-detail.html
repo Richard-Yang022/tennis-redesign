@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>球员详情 - 网球搭子</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="player-detail-page">
+    <section class="player-hero">
+        <a href="players.html" class="back-link">返回球员</a>
+        <div class="player-hero-content">
+            <div class="player-hero-avatar">
+                <img src="" alt="" id="heroAvatar">
+            </div>
+            <div class="player-hero-info">
+                <h1 id="heroName">--</h1>
+                <div class="nationality" id="heroNationality">--</div>
+                <div class="player-hero-stats">
+                    <div class="hero-stat">
+                        <div class="hero-stat-value" id="heroRanking">--</div>
+                        <div class="hero-stat-label">世界排名</div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="hero-stat-value" id="heroPoints">--</div>
+                        <div class="hero-stat-label">积分</div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="hero-stat-value" id="heroWinRate">--</div>
+                        <div class="hero-stat-label">胜率</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="player-content">
+        <section class="player-card">
+            <h2>基本资料</h2>
+            <div class="player-info-grid" id="basicInfo"></div>
+        </section>
+
+        <section class="player-card" id="seasonStatsCard">
+            <h2>赛季统计</h2>
+            <div class="season-stats-grid" id="seasonStats"></div>
+            <div class="data-update-time" id="dataUpdateTime"></div>
+        </section>
+
+        <section class="player-card" id="matchesCard" style="display:none;">
+            <h2>近期比赛</h2>
+            <div id="matchesList"></div>
+        </section>
+    </main>
+
+    <footer class="detail-footer">
+        <p>&copy; 2024 网球搭子 · <a href="https://beian.miit.gov.cn" target="_blank">津ICP备2026004278号-1</a></p>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        function getUrlParam(name) {
+            return new URLSearchParams(window.location.search).get(name);
+        }
+
+        async function loadPlayerDetail() {
+            const id = getUrlParam("id");
+            if (!id) {
+                document.querySelector(".player-content").innerHTML = '<div class="empty-state">参数错误</div>';
+                return;
+            }
+            const fallback = [...demoPlayers.M, ...demoPlayers.W].find((player) => player._id === id) || demoPlayers.W[0];
+            let player = fallback;
+            try {
+                const response = await fetch(`/api/players/${id}`);
+                const data = await response.json();
+                if (data.success) player = data.data;
+            } catch (error) {
+                console.warn("使用本地演示球员详情:", error.message);
+            }
+            renderPlayerDetail(player);
+        }
+
+        function renderPlayerDetail(player) {
+            const chineseName = getPlayerChineseName(player.name);
+            const plainName = getPlayerChineseNamePlain(player.name);
+            document.title = `${plainName} - 网球搭子`;
+
+            const heroAvatar = document.getElementById("heroAvatar");
+            if (player.avatar && player.avatar.startsWith("http") && !player.avatar.includes("placeholder")) {
+                heroAvatar.src = player.avatar;
+                heroAvatar.alt = plainName;
+            } else {
+                heroAvatar.style.display = "none";
+                document.querySelector(".player-hero-avatar").innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#102015;background:var(--lime);font-size:2.8rem;font-weight:950;">${plainName.charAt(0)}</div>`;
+            }
+
+            document.getElementById("heroName").innerHTML = `${chineseName} ${player.isChinese ? '<span class="cn-badge">国手</span>' : ""}`;
+            document.getElementById("heroNationality").textContent = player.nationality || "未知国家";
+            document.getElementById("heroRanking").textContent = `#${player.currentRanking || "-"}`;
+            document.getElementById("heroPoints").textContent = Number(player.points || 0).toLocaleString();
+            document.getElementById("heroWinRate").textContent = player.winRate ? `${player.winRate}%` : "-";
+
+            document.getElementById("basicInfo").innerHTML = `
+                <div class="player-info-item"><div class="player-info-label">年龄</div><div class="player-info-value">${player.age || "-"} 岁</div></div>
+                <div class="player-info-item"><div class="player-info-label">身高</div><div class="player-info-value">${player.height || "-"}</div></div>
+                <div class="player-info-item"><div class="player-info-label">体重</div><div class="player-info-value">${player.weight || "-"}</div></div>
+                <div class="player-info-item"><div class="player-info-label">持拍手</div><div class="player-info-value">${player.plays || "-"}</div></div>
+                <div class="player-info-item"><div class="player-info-label">转职业</div><div class="player-info-value">${player.turnedPro || "-"} </div></div>
+                <div class="player-info-item"><div class="player-info-label">分组</div><div class="player-info-value">${player.gender === "M" ? "ATP" : "WTA"}</div></div>
+            `;
+
+            document.getElementById("seasonStats").innerHTML = `
+                <div class="season-stat-item win-rate-highlight"><div class="season-stat-value">${player.winRate || "-"}${player.winRate ? "%" : ""}</div><div class="season-stat-label">胜率</div><div class="season-stat-detail">${player.wins || 0} 胜 ${player.losses || 0} 负</div></div>
+                <div class="season-stat-item"><div class="season-stat-value">${player.titles || "-"}</div><div class="season-stat-label">冠军</div></div>
+                <div class="season-stat-item"><div class="season-stat-value">${player.aces || "-"}</div><div class="season-stat-label">ACE</div></div>
+                <div class="season-stat-item"><div class="season-stat-value">${player.doubleFaults || "-"}</div><div class="season-stat-label">双误</div></div>
+                <div class="season-stat-item"><div class="season-stat-value">${player.firstServeWinRate ? player.firstServeWinRate + "%" : "-"}</div><div class="season-stat-label">一发得分率</div></div>
+                <div class="season-stat-item"><div class="season-stat-value">${player.breakPointConversion ? player.breakPointConversion + "%" : "-"}</div><div class="season-stat-label">破发点转化</div></div>
+            `;
+
+            if (player.updatedAt) {
+                document.getElementById("dataUpdateTime").textContent = `数据更新时间：${new Date(player.updatedAt).toLocaleString("zh-CN")}`;
+            }
+
+            if (player.recentMatches?.length) {
+                document.getElementById("matchesCard").style.display = "block";
+                document.getElementById("matchesList").innerHTML = player.recentMatches.slice(0, 5).map((match) => `
+                    <div class="match-item">
+                        <div class="match-info"><h4>${match.tournament}</h4><span>vs ${match.opponent}</span></div>
+                        <div class="match-result"><div class="match-score ${match.result === "W" ? "win" : "loss"}">${match.score}</div><div class="match-result-label">${match.result === "W" ? "胜" : "负"}</div></div>
+                    </div>
+                `).join("");
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", loadPlayerDetail);
+    </script>
+</body>
+</html>

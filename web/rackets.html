@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>装备灵感 - 网球搭子</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <a href="index.html" class="logo">网球搭子</a>
+            <nav class="nav">
+                <a href="index.html">首页</a>
+                <a href="rackets.html" class="active">装备</a>
+                <a href="players.html">球员</a>
+                <a href="profile.html">我的</a>
+            </nav>
+            <button class="menu-toggle" onclick="toggleMenu()">菜单</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <div class="page-kicker">装备灵感流</div>
+                <h1 class="page-title">按打法、预算和品牌找到下一支球拍。</h1>
+                <p class="page-subtitle">更像社区推荐墙，而不是冷冰冰的商品列表。筛选、排序、加载更多都保留。</p>
+            </div>
+        </section>
+
+        <section class="filters-section">
+            <div class="container">
+                <div class="search-box" style="margin-bottom:16px;">
+                    <input type="text" id="searchInput" class="search-input" placeholder="搜索球拍品牌、系列或打法" oninput="applyFilters()">
+                </div>
+                <div class="filters-row">
+                    <select id="brandFilter" class="filter-select" onchange="applyFilters()">
+                        <option value="">全部品牌</option>
+                        <option value="Wilson">Wilson</option>
+                        <option value="Babolat">Babolat</option>
+                        <option value="Head">Head</option>
+                        <option value="Yonex">Yonex</option>
+                        <option value="Prince">Prince</option>
+                        <option value="Tecnifibre">Tecnifibre</option>
+                        <option value="Dunlop">Dunlop</option>
+                    </select>
+                    <select id="priceFilter" class="filter-select" onchange="applyFilters()">
+                        <option value="">全部价格</option>
+                        <option value="<500">500 元以下</option>
+                        <option value="500-1000">500-1000 元</option>
+                        <option value="1000-2000">1000-2000 元</option>
+                        <option value=">2000">2000 元以上</option>
+                    </select>
+                    <select id="headSizeFilter" class="filter-select" onchange="applyFilters()">
+                        <option value="">全部拍面</option>
+                        <option value="<95">小拍面</option>
+                        <option value="95-100">中拍面</option>
+                        <option value="100-105">大拍面</option>
+                        <option value=">105">超大拍面</option>
+                    </select>
+                    <select id="weightFilter" class="filter-select" onchange="applyFilters()">
+                        <option value="">全部重量</option>
+                        <option value="<260">轻量</option>
+                        <option value="260-280">偏轻</option>
+                        <option value="280-300">中等</option>
+                        <option value=">300">重量</option>
+                    </select>
+                    <div class="sort-options">
+                        <button class="sort-btn active" data-sort="heat" onclick="changeSort('heat')">热门</button>
+                        <button class="sort-btn" data-sort="price-asc" onclick="changeSort('price-asc')">价格低到高</button>
+                        <button class="sort-btn" data-sort="price-desc" onclick="changeSort('price-desc')">价格高到低</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="container">
+            <div class="rackets-grid" id="racketsGrid"></div>
+            <div class="load-more" id="loadMore" style="display:none;">
+                <button class="btn btn-outline" onclick="loadMore()">加载更多</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 网球搭子 · 装备灵感与球员动态</p>
+            <p><a href="/admin/index.html" target="_blank">管理后台</a></p>
+        </div>
+    </footer>
+
+    <nav class="mobile-nav">
+        <a href="index.html" class="mobile-nav-item"><span class="icon">HOME</span><span>首页</span></a>
+        <a href="players.html" class="mobile-nav-item"><span class="icon">TOP</span><span>球员</span></a>
+        <a href="rackets.html" class="mobile-nav-item active"><span class="icon">GEAR</span><span>装备</span></a>
+        <a href="profile.html" class="mobile-nav-item"><span class="icon">ME</span><span>我的</span></a>
+    </nav>
+
+    <script src="js/main.js"></script>
+    <script>
+        let racketsData = [];
+        let filteredRackets = [];
+        let currentSort = "heat";
+        let currentPage = 1;
+        const pageSize = 20;
+
+        async function loadPageRackets() {
+            racketsData = normalizeRackets(await fetchJson("/api/rackets/public", demoRackets));
+            filteredRackets = [...racketsData];
+            applyFilters();
+        }
+
+        function renderPageRackets() {
+            const grid = document.getElementById("racketsGrid");
+            const displayRackets = filteredRackets.slice(0, currentPage * pageSize);
+            if (!displayRackets.length) {
+                grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><h3>没有找到相关球拍</h3><p>试试放宽筛选条件。</p></div>';
+                return;
+            }
+            grid.innerHTML = displayRackets.map((racket, index) => {
+                const version = firstVersion(racket);
+                const model = firstModel(racket);
+                const image = version?.images?.[0] || version?.image || "";
+                return `
+                    <a href="racket-detail.html?id=${racket._id}" class="racket-card animate-in" style="animation-delay:${index * 35}ms">
+                        <div class="racket-image-wrapper">
+                            ${image ? `<img src="${image}" alt="${racket.seriesName}" class="racket-image">` : ""}
+                            <span class="racket-brand-tag">${racket.brand}</span>
+                        </div>
+                        <div class="racket-info">
+                            <h3 class="racket-name">${racket.seriesName}</h3>
+                            <div class="racket-price">${formatPrice(racket.priceMin, racket.priceMax)}</div>
+                            <div class="racket-specs">
+                                <span>${model.headSize || "100 sq.in"}</span>
+                                <span>${model.weight || "300g"}</span>
+                                <span>${racket.playStyle || "全能型"}</span>
+                            </div>
+                        </div>
+                    </a>
+                `;
+            }).join("");
+            document.getElementById("loadMore").style.display = currentPage * pageSize >= filteredRackets.length ? "none" : "block";
+        }
+
+        function applyFilters() {
+            const brand = document.getElementById("brandFilter").value;
+            const priceRange = document.getElementById("priceFilter").value;
+            const headSize = document.getElementById("headSizeFilter").value;
+            const weight = document.getElementById("weightFilter").value;
+            const keyword = document.getElementById("searchInput").value.toLowerCase();
+            filteredRackets = racketsData.filter((racket) => {
+                const model = firstModel(racket);
+                if (brand && racket.brand !== brand) return false;
+                if (keyword && !`${racket.seriesName} ${racket.brand} ${racket.playStyle}`.toLowerCase().includes(keyword)) return false;
+                if (priceRange) {
+                    const min = racket.priceMin || 0;
+                    const max = racket.priceMax || min;
+                    if (priceRange === "<500" && min >= 500) return false;
+                    if (priceRange === "500-1000" && (max < 500 || min > 1000)) return false;
+                    if (priceRange === "1000-2000" && (max < 1000 || min > 2000)) return false;
+                    if (priceRange === ">2000" && max <= 2000) return false;
+                }
+                if (headSize && model.headSize) {
+                    const size = parseInt(model.headSize, 10);
+                    if (headSize === "<95" && size >= 95) return false;
+                    if (headSize === "95-100" && (size < 95 || size > 100)) return false;
+                    if (headSize === "100-105" && (size < 100 || size > 105)) return false;
+                    if (headSize === ">105" && size <= 105) return false;
+                }
+                if (weight && model.weight) {
+                    const grams = parseInt(model.weight, 10);
+                    if (weight === "<260" && grams >= 260) return false;
+                    if (weight === "260-280" && (grams < 260 || grams > 280)) return false;
+                    if (weight === "280-300" && (grams < 280 || grams > 300)) return false;
+                    if (weight === ">300" && grams <= 300) return false;
+                }
+                return true;
+            });
+            sortRacketsPage();
+            currentPage = 1;
+            renderPageRackets();
+        }
+
+        function sortRacketsPage() {
+            if (currentSort === "heat") filteredRackets.sort((a, b) => (b.heat || 0) - (a.heat || 0));
+            if (currentSort === "price-asc") filteredRackets.sort((a, b) => (a.priceMin || 0) - (b.priceMin || 0));
+            if (currentSort === "price-desc") filteredRackets.sort((a, b) => (b.priceMax || 0) - (a.priceMax || 0));
+        }
+
+        function changeSort(sort) {
+            currentSort = sort;
+            document.querySelectorAll(".sort-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.sort === sort));
+            applyFilters();
+        }
+
+        function loadMore() {
+            currentPage++;
+            renderPageRackets();
+        }
+
+        document.addEventListener("DOMContentLoaded", loadPageRackets);
+    </script>
+</body>
+</html>

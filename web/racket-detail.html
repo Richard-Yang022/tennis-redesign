@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>球拍详情 - 网球搭子</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="detail-header">
+        <div class="container">
+            <a href="rackets.html" class="back-btn">返回装备</a>
+            <h1 id="pageTitle">球拍详情</h1>
+        </div>
+    </header>
+
+    <main class="detail-content">
+        <section class="detail-image" id="imageGallery">
+            <img src="" alt="球拍图片" id="mainImage">
+        </section>
+
+        <section class="detail-section" id="productInfo"></section>
+
+        <section class="detail-section">
+            <h2>核心参数</h2>
+            <div class="info-grid" id="specsGrid"></div>
+        </section>
+
+        <section class="detail-section">
+            <h2>适合人群</h2>
+            <div class="racket-meta" id="tagsList"></div>
+        </section>
+
+        <section class="detail-section" id="featuresSection" style="display:none;">
+            <h2>产品特点</h2>
+            <div id="featuresList"></div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2024 网球搭子 · <a href="https://beian.miit.gov.cn" target="_blank">津ICP备2026004278号-1</a></p>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        function getUrlParam(name) {
+            return new URLSearchParams(window.location.search).get(name);
+        }
+
+        async function loadRacketDetail() {
+            const id = getUrlParam("id");
+            if (!id) {
+                document.getElementById("productInfo").innerHTML = '<div class="empty-state">参数错误</div>';
+                return;
+            }
+
+            const fallback = demoRackets.find((racket) => racket._id === id) || demoRackets[0];
+            let racket = fallback;
+            try {
+                const response = await fetch(`/api/rackets/public/${id}`);
+                const data = await response.json();
+                if (data.success) racket = { ...data.data, _id: data.data._id || id };
+            } catch (error) {
+                console.warn("使用本地演示球拍详情:", error.message);
+            }
+            renderRacketDetail(racket);
+        }
+
+        function renderRacketDetail(racket) {
+            const version = firstVersion(racket);
+            const model = firstModel(racket);
+            const images = version?.images || [];
+            const image = images[0] || version?.image || "";
+            document.title = `${racket.seriesName} - 网球搭子`;
+            document.getElementById("pageTitle").textContent = racket.seriesName;
+
+            const mainImage = document.getElementById("mainImage");
+            if (image) mainImage.src = image;
+            else mainImage.parentElement.innerHTML = "<strong>球拍图片待更新</strong>";
+
+            document.getElementById("productInfo").innerHTML = `
+                <div class="racket-brand">${racket.brand}</div>
+                <h2 style="font-size:2rem;margin:6px 0 8px;">${version?.name || racket.seriesName}</h2>
+                <p class="section-subtitle">${racket.playStyle || "全能型"} · 适合${racket.playerType || "进阶"}玩家，热度 ${Number(racket.heat || 0).toLocaleString()}。</p>
+                <div class="detail-price">${formatPrice(racket.priceMin, racket.priceMax)}</div>
+            `;
+
+            document.getElementById("specsGrid").innerHTML = `
+                <div class="info-item"><span class="info-label">拍面大小</span><br><span class="info-value">${model.headSize || "100 sq.in"}</span></div>
+                <div class="info-item"><span class="info-label">空拍重量</span><br><span class="info-value">${model.weight || "300g"}</span></div>
+                <div class="info-item"><span class="info-label">平衡点</span><br><span class="info-value">${model.balance || "320mm"}</span></div>
+                <div class="info-item"><span class="info-label">线床布局</span><br><span class="info-value">${model.stringPattern || "16x19"}</span></div>
+                <div class="info-item"><span class="info-label">硬度</span><br><span class="info-value">${model.stiffness || "65 RA"}</span></div>
+                <div class="info-item"><span class="info-label">手柄</span><br><span class="info-value">${model.gripSize || "2号柄"}</span></div>
+            `;
+
+            document.getElementById("tagsList").innerHTML = `
+                <span class="racket-type">${racket.playerType || "进阶"}</span>
+                <span class="racket-level">${racket.playStyle || "全能型"}</span>
+                <span class="racket-level">${version?.year || "2024"} 款</span>
+            `;
+
+            if (version?.features?.length) {
+                document.getElementById("featuresSection").style.display = "block";
+                document.getElementById("featuresList").innerHTML = version.features.map((feature) => `
+                    <div class="info-item" style="margin-bottom:10px;">${feature}</div>
+                `).join("");
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", loadRacketDetail);
+    </script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>球员动态 - 网球搭子</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <a href="index.html" class="logo">网球搭子</a>
+            <nav class="nav">
+                <a href="index.html">首页</a>
+                <a href="rackets.html">装备</a>
+                <a href="players.html" class="active">球员</a>
+                <a href="profile.html">我的</a>
+            </nav>
+            <button class="menu-toggle" onclick="toggleMenu()">菜单</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <div class="page-kicker">球员动态榜</div>
+                <h1 class="page-title">关注你喜欢的球员，像刷动态一样看排名。</h1>
+                <p class="page-subtitle" id="updateTime">ATP/WTA 数据优先来自接口，网络不可用时自动展示演示内容。</p>
+            </div>
+        </section>
+
+        <section class="tabs-section">
+            <div class="container">
+                <div class="tabs">
+                    <button class="tab-btn active" data-gender="W" onclick="switchTab('W')">WTA 女单</button>
+                    <button class="tab-btn" data-gender="M" onclick="switchTab('M')">ATP 男单</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="container">
+            <div class="search-box" style="margin:24px auto; max-width:520px;">
+                <input type="text" id="searchInput" class="search-input" placeholder="搜索球员姓名或国家" oninput="searchPlayers(this.value)">
+            </div>
+            <div class="players-grid" id="playersGrid"></div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 网球搭子 · 关注你的下一场比赛</p>
+            <p><a href="/admin/index.html" target="_blank">管理后台</a></p>
+        </div>
+    </footer>
+
+    <nav class="mobile-nav">
+        <a href="index.html" class="mobile-nav-item"><span class="icon">HOME</span><span>首页</span></a>
+        <a href="players.html" class="mobile-nav-item active"><span class="icon">TOP</span><span>球员</span></a>
+        <a href="rackets.html" class="mobile-nav-item"><span class="icon">GEAR</span><span>装备</span></a>
+        <a href="profile.html" class="mobile-nav-item"><span class="icon">ME</span><span>我的</span></a>
+    </nav>
+
+    <script src="js/main.js"></script>
+    <script>
+        let currentGender = "W";
+        let playersData = [];
+        let followedPlayers = JSON.parse(localStorage.getItem("followedPlayers") || "[]");
+
+        async function loadPlayers() {
+            playersData = await fetchJson(`/api/players/rankings?gender=${currentGender}`, demoPlayers[currentGender]);
+            document.getElementById("updateTime").textContent = `当前展示 ${currentGender === "W" ? "WTA" : "ATP"} 排名动态`;
+            renderPlayers(playersData);
+        }
+
+        function renderPlayers(players) {
+            const grid = document.getElementById("playersGrid");
+            if (!players.length) {
+                grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><h3>没有找到相关球员</h3><p>换个关键词试试。</p></div>';
+                return;
+            }
+
+            grid.innerHTML = players.map((player, index) => {
+                const isFollowed = followedPlayers.includes(player._id);
+                const name = getPlayerChineseName(player.name);
+                const plainName = getPlayerChineseNamePlain(player.name);
+                const avatarHtml = player.avatar && player.avatar.startsWith("http") && !player.avatar.includes("placeholder")
+                    ? `<img src="${player.avatar}" alt="${player.name}" class="player-avatar">`
+                    : `<div class="player-avatar-initial" style="width:80px;height:80px;font-size:2rem;">${plainName.charAt(0)}</div>`;
+                return `
+                    <article class="player-card animate-in" style="animation-delay:${index * 45}ms" onclick="window.location.href='player-detail.html?id=${player._id}'">
+                        <div class="player-header" style="padding:22px; background:linear-gradient(135deg, var(--primary), #143625); color:white;">
+                            <div class="player-rank">#${player.currentRanking}</div>
+                            ${avatarHtml}
+                            <div class="player-name" style="color:white;">${name} ${player.isChinese ? '<span class="cn-badge">国手</span>' : ""}</div>
+                            <div class="player-nation" style="color:rgba(255,255,255,.78);">${player.nationality || "未知国家"}</div>
+                        </div>
+                        <div class="player-stats" style="padding:18px;">
+                            <div><div class="stat-value">${Number(player.points || 0).toLocaleString()}</div><div class="stat-label">积分</div></div>
+                            <div><div class="stat-value">${player.rankChange > 0 ? "+" : ""}${player.rankChange || 0}</div><div class="stat-label">排名变化</div></div>
+                            <div><div class="stat-value">${player.winRate || "-"}${player.winRate ? "%" : ""}</div><div class="stat-label">胜率</div></div>
+                        </div>
+                        <div class="player-footer" style="padding:0 18px 18px;">
+                            <button class="follow-btn ${isFollowed ? "followed" : ""}" onclick="event.stopPropagation(); toggleFollow('${player._id}')">
+                                ${isFollowed ? "已关注" : "关注"}
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        function switchTab(gender) {
+            currentGender = gender;
+            document.querySelectorAll(".tab-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.gender === gender));
+            loadPlayers();
+        }
+
+        function searchPlayers(keyword) {
+            const value = keyword.trim().toLowerCase();
+            if (!value) return renderPlayers(playersData);
+            renderPlayers(playersData.filter((player) => `${player.name} ${player.nationality} ${getPlayerChineseNamePlain(player.name)}`.toLowerCase().includes(value)));
+        }
+
+        function toggleFollow(playerId) {
+            const index = followedPlayers.indexOf(playerId);
+            if (index > -1) followedPlayers.splice(index, 1);
+            else followedPlayers.push(playerId);
+            localStorage.setItem("followedPlayers", JSON.stringify(followedPlayers));
+            renderPlayers(playersData);
+            showToast(index > -1 ? "已取消关注" : "关注成功");
+        }
+
+        document.addEventListener("DOMContentLoaded", loadPlayers);
+    </script>
+</body>
+</html>
